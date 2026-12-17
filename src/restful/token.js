@@ -27,11 +27,6 @@ export default function register($app) {
 }
 
 function generateShareToken() {
-    if (ENV().isNode) {
-        const nanoid = eval(`require("nanoid")`);
-        return nanoid.customAlphabet(nanoid.urlAlphabet)();
-    }
-
     try {
         return customAlphabet(urlAlphabet)();
     } catch {
