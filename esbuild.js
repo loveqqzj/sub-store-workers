@@ -216,7 +216,7 @@ const peggyPrecompilePlugin = {
 
                 const source = fs.readFileSync(args.path, 'utf8');
 
-                // \u63d0\u53d6\u6587\u6cd5\u5b57\u7b26\u4e32
+                // 提取文法字符串
                 const grammarMatch = source.match(
                     /const grammars\s*=\s*String\.raw`([\s\S]*?)`;/,
                 );
@@ -237,6 +237,20 @@ const peggyPrecompilePlugin = {
                         format: 'commonjs',
                     });
 
+                    // 保留 peggy/loon.js 所需的 setLoonInterfaceOption 导出
+                    const extraExports = path.basename(args.path) === 'loon.js'
+                        ? `
+export function setLoonInterfaceOption(proxy, key, value) {
+    value = String(value ?? '').trim();
+    if (key === 'interface') {
+        if (value) proxy.interface = value;
+    } else if (value === 'true' || value === 'false') {
+        proxy[key] = value === 'true';
+    }
+}
+`
+                        : '';
+
                     // 构建替代模块
                     const contents = `
 let parser;
@@ -251,6 +265,7 @@ export default function getParser() {
     }
     return parser;
 }
+${extraExports}
 `;
                     console.log(
                         `[peggy-precompile] Pre-compiled: ${path.basename(args.path)}`,
@@ -365,3 +380,6 @@ const nodeStubPlugin = {
     console.error('Build failed:', e);
     process.exit(1);
 });
+```[cite: 5, 6, 7]
+
+替换后重新运行 `npm run build` 验证即可。如果后续构建中还有其他模块或预编译文件出现缺失导出，把完整报错日志贴出来我继续帮你补齐[cite: 5]。
