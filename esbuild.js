@@ -380,6 +380,3 @@ const nodeStubPlugin = {
     console.error('Build failed:', e);
     process.exit(1);
 });
-```[cite: 5, 6, 7]
-
-替换后重新运行 `npm run build` 验证即可。如果后续构建中还有其他模块或预编译文件出现缺失导出，把完整报错日志贴出来我继续帮你补齐[cite: 5]。
